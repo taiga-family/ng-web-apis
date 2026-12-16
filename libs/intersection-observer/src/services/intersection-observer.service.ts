@@ -10,31 +10,20 @@ import {WA_INTERSECTION_THRESHOLD} from '../tokens/intersection-threshold';
 export class WaIntersectionObserverService extends Observable<
     IntersectionObserverEntry[]
 > {
-    private readonly nativeElement: Element = inject(ElementRef).nativeElement;
-    private readonly rootMargin = inject(WA_INTERSECTION_ROOT_MARGIN);
-    private readonly threshold = inject(WA_INTERSECTION_THRESHOLD);
-
-    private readonly root =
-        inject(WA_INTERSECTION_ROOT, {optional: true})?.nativeElement ?? null;
+    private readonly el: Element = inject(ElementRef).nativeElement;
+    private readonly init: IntersectionObserverInit = {
+        root: inject(WA_INTERSECTION_ROOT, {optional: true})?.nativeElement,
+        rootMargin: inject(WA_INTERSECTION_ROOT_MARGIN),
+        threshold: inject(WA_INTERSECTION_THRESHOLD),
+    };
 
     constructor() {
         super((subscriber) => {
-            const observer = new SafeObserver(
-                (entries) => {
-                    subscriber.next(entries);
-                },
-                {
-                    root: this.root,
-                    rootMargin: this.rootMargin,
-                    threshold: this.threshold,
-                },
-            );
+            const observer = new SafeObserver((e) => subscriber.next(e), this.init);
 
-            observer.observe(this.nativeElement);
+            observer.observe(this.el);
 
-            return () => {
-                observer.disconnect();
-            };
+            return () => observer.disconnect();
         });
     }
 }
