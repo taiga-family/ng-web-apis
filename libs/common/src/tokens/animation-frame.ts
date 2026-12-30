@@ -14,7 +14,10 @@ export const WA_ANIMATION_FRAME = new InjectionToken<Observable<DOMHighResTimeSt
 
                 const callback = (timestamp: DOMHighResTimeStamp): void => {
                     subscriber.next(timestamp);
-                    id = requestAnimationFrame(callback);
+
+                    if (!subscriber.closed) {
+                        id = requestAnimationFrame(callback);
+                    }
                 };
 
                 id = requestAnimationFrame(callback);
